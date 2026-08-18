@@ -1,0 +1,5 @@
+//This prints true with -ntc flag, while with typechecking returns:
+//"Static error: Found  INT, expected BOOL"
+var x = true;
+x = 1;
+if(x == 1){print true}

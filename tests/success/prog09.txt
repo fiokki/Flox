@@ -1,0 +1,3 @@
+var x = (2,3);
+x = ((fst x * 2),(snd x * 4));
+print(snd x)

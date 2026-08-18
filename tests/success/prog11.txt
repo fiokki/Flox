@@ -1,0 +1,6 @@
+var x = 3;
+if(x == 3){
+    var x = 12;
+    print x
+};
+print x
