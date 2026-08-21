@@ -18,4 +18,8 @@ public interface Value {
 	default DictValue toDict(){
         throw new InterpreterException("Expecting a dict");
     }
+	
+	default String toStr() {
+		throw new InterpreterException("Expecting a string");
+	}
 }

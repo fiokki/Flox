@@ -155,6 +155,13 @@ public class Execute implements Visitor<Value> {
 		return new BoolValue(value);
 	}
 
+
+	@Override
+	public StringValue visitStringLiteral(String str) {
+		return new StringValue(str);
+	}
+
+
 	@Override
 	public BoolValue visitEq(Exp left, Exp right) {
 		return new BoolValue(left.accept(this).equals(right.accept(this)));

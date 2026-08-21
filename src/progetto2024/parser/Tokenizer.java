@@ -14,6 +14,8 @@ public interface Tokenizer extends AutoCloseable {
 
 	boolean boolValue();
 
+	String stringValue();
+
 	void close() throws IOException;
 
 	int getLineNumber();

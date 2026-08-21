@@ -36,9 +36,13 @@ public class MyLangTokenizer implements Tokenizer {
 		symbols.put("*", TIMES);
 		symbols.put("/", DIVIDED);
 		symbols.put("!", NOT);
-		symbols.put("&&", AND);
-		symbols.put("==", EQ);
+		symbols.put("<", LT);
 		symbols.put(">", GT);
+		symbols.put("&&", AND);
+		symbols.put("!=", NEQ);
+		symbols.put("==", EQ);
+		symbols.put(">=", GEQ);
+		symbols.put("<=", LEQ);
 		symbols.put(";", STMT_SEP);
 		symbols.put(",", PAIR_OP);
 		symbols.put("(", OPEN_PAR);
@@ -71,7 +75,7 @@ public class MyLangTokenizer implements Tokenizer {
 		 * 
 		 * this is not needed for keywords, with the reasonable assumption that keywords' proper substrings cannot be keywords
 		 */
-		
+		final var stringRegEx = String.format("(?<%s>\"[^\"]*\")", STRING.name());
 		final var symbolList = new LinkedList<String>(); // symbols used in the regular expression																				
 		for (var s : symbols.keySet())
 			symbolList.addFirst(String.format("\\%s", String.join("\\", s.split("")))); // every char is pre-pended with "\\" to avoid regular expression syntax problems
@@ -86,7 +90,7 @@ public class MyLangTokenizer implements Tokenizer {
 		/* builds the complete regular expression as union of the different  groups
 		 * remark: keywordRegEx must come before identRegEx because the '|' operator is left-preferential
 		 * example: 'if' is a keyword but not an identifier */
-		regEx = String.join("|", symbolRegEx, keywordRegEx, skipRegEx, identRegEx,
+		regEx = String.join("|", stringRegEx, symbolRegEx, keywordRegEx, skipRegEx, identRegEx,
 				numRegEx); 
 	}
 
@@ -187,6 +191,13 @@ public class MyLangTokenizer implements Tokenizer {
 	public int intValue() { // integer value of the most recently recognized token, if of type NUM
 		checkLegalState(NUM);
 		return Integer.decode(result.group());
+	}
+
+	@Override
+	public String stringValue(){ // string value of the most recently recognized token, if of type STRING
+		checkLegalState(STRING);
+		var str = result.group();
+		return str.substring(1, str.length()-1);
 	}
 
 	@Override

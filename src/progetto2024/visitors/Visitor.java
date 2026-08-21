@@ -39,6 +39,8 @@ public interface Visitor<T> {
 
 	T visitBoolLiteral(boolean value);
 
+	T visitStringLiteral(String str);
+
 	T visitIfStmt(Exp exp, Block thenBlock, Block elseBlock);
 
 	T visitBlock(StmtSeq stmtSeq);

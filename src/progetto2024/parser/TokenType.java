@@ -5,7 +5,7 @@ public enum TokenType {
 	// used internally by the tokenizer, should never been accessed by the parser
 	SYMBOL, KEYWORD, SKIP, 
 	// non singleton categories
-	IDENT, NUM,   
+	IDENT, NUM, STRING,
 	// end-of-file
 	EOF, 	
 	// symbols

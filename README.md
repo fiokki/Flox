@@ -30,7 +30,7 @@ Add ::= Mul ('+' Mul)*
 Mul::= Unary ('*' Unary)*
 Unary ::= 'fst' Unary | 'snd' Unary | '-' Unary | '!' Unary | Dict 
 Dict ::= Atom ('[' Exp (':' Exp?)? ']')* 
-Atom :: = '[' Exp ':' Exp ']' | BOOL | NUM | IDENT | '(' Exp ')'
+Atom :: = '[' Exp ':' Exp ']' | BOOL | NUM | IDENT | STRING | '(' Exp ')'
 ```
 La grammatica **non** richiede trasformazioni e può essere utilizzata così com'è per sviluppare un parser con un solo token di lookahead.
 

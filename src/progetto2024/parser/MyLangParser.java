@@ -22,7 +22,7 @@ Mul::= Div ('*' Div)*
 Div::= Unary ('/' Unary)*
 Unary ::= 'fst' Unary | 'snd' Unary | '-' Unary | '!' Unary | Dict 
 Dict ::= Atom ('[' Exp (':' Exp?)? ']')* 
-Atom :: = '[' Exp ':' Exp ']' | BOOL | NUM | IDENT | '(' Exp ')'
+Atom :: = '[' Exp ':' Exp ']' | BOOL | NUM | IDENT | STRING | '(' Exp ')'
 */
 
 public class MyLangParser implements Parser {
@@ -317,6 +317,7 @@ public class MyLangParser implements Parser {
 		case OPEN_PAR -> parseRoundPar();
 		case BOOL -> parseBoolean();
 		case OPEN_DICT -> parseDictLit();
+		case STRING -> parseString();
 		default -> unexpectedTokenError();
 		};
 	}
@@ -333,6 +334,13 @@ public class MyLangParser implements Parser {
 		final var val = tokenizer.boolValue();
 		nextToken(); // if tokenizer.boolValue() does not throw an exception, then BOOL has been recognized
 		return new BoolLiteral(val);
+	}
+
+	// parses strings
+	private StringLiteral parseString() throws ParserException{
+		final var val = tokenizer.stringValue();
+		nextToken();
+		return new StringLiteral(val);	
 	}
 
 	// parses variable identifiers

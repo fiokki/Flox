@@ -152,6 +152,11 @@ public class Typecheck implements Visitor<Type> {
 	}
 
 	@Override
+	public AtomicType visitStringLiteral(String str) {
+		return STRING;
+	}
+
+	@Override
 	public AtomicType visitEq(Exp left, Exp right) {
 		left.accept(this).checkEqual(right.accept(this));
 		return BOOL;
