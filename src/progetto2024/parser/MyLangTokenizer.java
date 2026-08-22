@@ -39,6 +39,7 @@ public class MyLangTokenizer implements Tokenizer {
 		symbols.put("<", LT);
 		symbols.put(">", GT);
 		symbols.put("&&", AND);
+		symbols.put("||", OR);
 		symbols.put("!=", NEQ);
 		symbols.put("==", EQ);
 		symbols.put(">=", GEQ);
@@ -89,9 +90,11 @@ public class MyLangTokenizer implements Tokenizer {
 		final var numRegEx = String.format("(?<%s>0|[1-9][0-9]*)", NUM.name()); // radix 10 natural numbers
 		/* builds the complete regular expression as union of the different  groups
 		 * remark: keywordRegEx must come before identRegEx because the '|' operator is left-preferential
-		 * example: 'if' is a keyword but not an identifier */
-		regEx = String.join("|", stringRegEx, symbolRegEx, keywordRegEx, skipRegEx, identRegEx,
-				numRegEx); 
+		 * example: 'if' is a keyword but not an identifier
+		 * remark: skipRegEx must come before symbolRegEx, otherwise the '/' of the DIVIDED symbol
+		 * would match the first character of the '//' starting a single line comment */
+		regEx = String.join("|", stringRegEx, skipRegEx, symbolRegEx, keywordRegEx, identRegEx,
+				numRegEx);
 	}
 
 	public MyLangTokenizer(BufferedReader br) {

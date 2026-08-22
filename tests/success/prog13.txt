@@ -1,0 +1,11 @@
+// precedence: Add binds tighter than Comp, Comp binds tighter than Logical
+print 1+2<4;         // (1+2)<4
+print 1+2*3>=7;      // (1+(2*3))>=7
+print 6/2==3;        // (6/2)==3
+print 1<2&&3>2;      // (1<2)&&(3>2)
+print 1<2||1>2;      // (1<2)||(1>2)
+print !(false||1>=2);
+print 1<2==true;     // Comp is left-associative: ((1<2)==true)
+print 1!=2!=false;   // ((1!=2)!=false)
+print 1<2==true||3>=3&&2!=1
+// prints true nine times

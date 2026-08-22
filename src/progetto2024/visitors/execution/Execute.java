@@ -124,9 +124,10 @@ public class Execute implements Visitor<Value> {
 
 	@Override
 	public IntValue visitDiv(Exp left, Exp right) {
-		int r = right.accept(this).toInt();
+		final int l = left.accept(this).toInt();
+		final int r = right.accept(this).toInt();
 		if(r == 0) throw new InterpreterException("Division by 0");
-		return new IntValue(left.accept(this).toInt() / r);
+		return new IntValue(l / r);
 	}
 		
 
@@ -151,6 +152,11 @@ public class Execute implements Visitor<Value> {
 	}
 
 	@Override
+	public BoolValue visitOr(Exp left, Exp right) {
+		return new BoolValue(left.accept(this).toBool() || right.accept(this).toBool());
+	}
+
+	@Override
 	public BoolValue visitBoolLiteral(boolean value) {
 		return new BoolValue(value);
 	}
@@ -162,9 +168,43 @@ public class Execute implements Visitor<Value> {
 	}
 
 
+	/*
+	 * '==' and '!=' compare values of any type through equals(); the other
+	 * comparison operators require both operands to evaluate to integers
+	 */
+
 	@Override
 	public BoolValue visitEq(Exp left, Exp right) {
 		return new BoolValue(left.accept(this).equals(right.accept(this)));
+	}
+
+	@Override
+	public BoolValue visitNeq(Exp left, Exp right) {
+		return new BoolValue(!left.accept(this).equals(right.accept(this)));
+	}
+
+	@Override
+	public BoolValue visitLt(Exp left, Exp right) {
+		final int l = left.accept(this).toInt();
+		return new BoolValue(l < right.accept(this).toInt());
+	}
+
+	@Override
+	public BoolValue visitGt(Exp left, Exp right) {
+		final int l = left.accept(this).toInt();
+		return new BoolValue(l > right.accept(this).toInt());
+	}
+
+	@Override
+	public BoolValue visitLeq(Exp left, Exp right) {
+		final int l = left.accept(this).toInt();
+		return new BoolValue(l <= right.accept(this).toInt());
+	}
+
+	@Override
+	public BoolValue visitGeq(Exp left, Exp right) {
+		final int l = left.accept(this).toInt();
+		return new BoolValue(l >= right.accept(this).toInt());
 	}
 
 	@Override

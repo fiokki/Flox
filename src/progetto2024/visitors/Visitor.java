@@ -15,6 +15,16 @@ public interface Visitor<T> {
 
 	T visitEq(Exp left, Exp right);
 
+	T visitNeq(Exp left, Exp right);
+
+	T visitLt(Exp left, Exp right);
+
+	T visitGt(Exp left, Exp right);
+
+	T visitLeq(Exp left, Exp right);
+
+	T visitGeq(Exp left, Exp right);
+
 	T visitNonEmptyStmtSeq(Stmt first, StmtSeq rest);
 
 	T visitMul(Exp left, Exp right);
@@ -36,6 +46,8 @@ public interface Visitor<T> {
 	T visitNot(Exp exp);
 
 	T visitAnd(Exp left, Exp right);
+
+	T visitOr(Exp left, Exp right);
 
 	T visitBoolLiteral(boolean value);
 

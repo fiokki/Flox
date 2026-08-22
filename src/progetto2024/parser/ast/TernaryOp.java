@@ -16,7 +16,7 @@ public abstract class TernaryOp implements Exp {
 
 	@Override
 	public String toString() {
-		return String.format("%s(%s,%s,%s)", exp1, exp2, exp3);
+		return String.format("%s(%s,%s,%s)", getClass().getSimpleName(), exp1, exp2, exp3);
 	}
 
 }

@@ -1,0 +1,3 @@
+print 1<2<3 // Static error: Found BOOL, expected INT
+// Comp is left-associative, so this parses as (1<2)<3 and the left operand of
+// the outer '<' has type BOOL instead of INT

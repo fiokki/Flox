@@ -23,13 +23,13 @@ Prog ::= StmtSeq EOF
 StmtSeq ::= Stmt (';' StmtSeq)?
 Stmt ::= 'var'? IDENT '=' Exp | 'print' Exp |  'if' '(' Exp ')' Block ('else' Block)? | 'for' '(' 'var' IDENT 'of Exp ')' Block 
 Block ::= '{' StmtSeq '}'
-Exp ::= And (',' And)* 
-And ::= Eq ('&&' Eq)* 
-Eq ::= Add ('==' Add)*
+Exp ::= Logical (',' Logical)* 
+Logical ::= Comp (('&&' | '||') Comp)* 
+Comp ::= Add (('==' | '!=' | '>' | '<' | '<=' | '>=') Add)*
 Add ::= Mul ('+' Mul)*
-Mul::= Unary ('*' Unary)*
+Mul::= Unary (('*' | '/') Unary)*
 Unary ::= 'fst' Unary | 'snd' Unary | '-' Unary | '!' Unary | Dict 
-Dict ::= Atom ('[' Exp (':' Exp?)? ']')* 
+Dict ::= Atom ('[' (':' Exp | Exp (':' Exp?)?) ']')* 
 Atom :: = '[' Exp ':' Exp ']' | BOOL | NUM | IDENT | STRING | '(' Exp ')'
 ```
 La grammatica **non** richiede trasformazioni e può essere utilizzata così com'è per sviluppare un parser con un solo token di lookahead.
@@ -41,6 +41,26 @@ Rispetto al linguaggio del laboratorio, sono stati aggiunti
   - cancellazione (delete) `Exp '[' Exp ':' ']'`
 - l'operatore  ternario di aggiornamento (update) di un dizionario `Exp '[' Exp ':' Exp ']'` 
 - lo statement `'for' '(' 'var' IDENT 'of' Exp ')' Block`
+
+Rispetto alla traccia originale del progetto, questa versione aggiunge inoltre le seguenti **estensioni**
+- l'operatore binario di divisione `Exp '/' Exp`, con la stessa priorità di `'*'`
+- l'operatore binario di disgiunzione `Exp '||' Exp`, con la stessa priorità di `'&&'`
+- gli operatori binari di confronto `'!='`, `'>'`, `'<'`, `'<='` e `'>='`, con la stessa priorità di `'=='`
+- il literal di tipo `string` e il corrispondente tipo `STRING`
+- l'operatore binario di ricerca (search) di un valore in un dizionario `Exp '[' ':' Exp ']'`, con la stessa priorità
+  degli altri operatori sui dizionari
+
+  L'operatore `'[' ':' Exp ']'` si distingue dagli altri operatori sui dizionari con un solo token di lookahead:
+  è sufficiente controllare se il token che segue `'['` è `':'`, quindi la grammatica resta LL(1).
+
+  Esempio: `print [1:3][2:4][:4]` stampa `true`, mentre `print [1:3][2:4][:5]` stampa `false`.
+
+Semantica delle estensioni
+- `Exp1 '/' Exp2` ha tipo `IntType` se entrambi gli operandi hanno tipo `IntType`; viene sollevata un'eccezione dinamica se `Exp2` si valuta in `0`
+- `Exp1 '||' Exp2` ha tipo `BoolType` se entrambi gli operandi hanno tipo `BoolType`; la valutazione è *short-circuit*, quindi `Exp2` non viene valutata se `Exp1` si valuta in `true`
+- `Exp1 '!=' Exp2` ha tipo `BoolType` se i due operandi hanno lo stesso tipo, esattamente come `'=='`; si valuta nella negazione di `'=='`
+- `Exp1 '>' Exp2`, `Exp1 '<' Exp2`, `Exp1 '<=' Exp2` e `Exp1 '>=' Exp2` hanno tipo `BoolType` **solo** se entrambi gli operandi hanno tipo `IntType`; il confronto d'ordine non è definito sulle stringhe
+- se `Exp1` ha tipo `DictType ty` e `Exp2` ha tipo `ty`, allora `Exp1 '[' ':' Exp2 ']'` ha tipo `BoolType` e si valuta in `true` se e solo se `Exp2` è uno dei valori associati a una chiave del dizionario
 
 Direttamente dalla definizione della grammatica si deduce che tutti gli operatori sui dizionari (get, delete e update) hanno lo stesso livello di priorità, 
 associano da sinistra e hanno la precedenza sugli operatori unari `fst`, `snd`, `-` e `!`.

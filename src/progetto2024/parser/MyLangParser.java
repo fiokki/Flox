@@ -14,12 +14,11 @@ Prog ::= StmtSeq EOF
 StmtSeq ::= Stmt (';' StmtSeq)?
 Stmt ::= 'var'? IDENT '=' Exp | 'print' Exp |  'if' '(' Exp ')' Block ('else' Block)? | 'for' '(' 'var' IDENT 'of Exp ')' Block 
 Block ::= '{' StmtSeq '}'
-Exp ::= And (',' And)* 
-And ::= Eq ('&&' Eq)* 
-Eq ::= Add ('==' Add)*
+Exp ::= Logical (',' Logical)* 
+Logical ::= Comp (('&&' | '||') Comp)* 
+Comp ::= Add (('==' | '!=' | '>' | '<' | '<=' | '>=') Add)*
 Add ::= Mul ('+' Mul)*
-Mul::= Div ('*' Div)*
-Div::= Unary ('/' Unary)*
+Mul::= Unary (('*' | '/') Unary)*
 Unary ::= 'fst' Unary | 'snd' Unary | '-' Unary | '!' Unary | Dict 
 Dict ::= Atom ('[' Exp (':' Exp?)? ']')* 
 Atom :: = '[' Exp ':' Exp ']' | BOOL | NUM | IDENT | STRING | '(' Exp ')'
@@ -191,40 +190,56 @@ public class MyLangParser implements Parser {
 
 	/*
 	 * parses expressions, starting from the lowest precedence operator PAIR_OP
-	 * which is left-associative Exp ::= And (',' And)*
+	 * which is left-associative Exp ::= Logical (',' Logical)*
 	 */
 
 	private Exp parseExp() throws ParserException {
-		var exp = parseAnd();
+		var exp = parseLogical();
 		while (tokenizer.tokenType() == PAIR_OP) {
 			nextToken();
-			exp = new PairLit(exp, parseAnd());
+			exp = new PairLit(exp, parseLogical());
 		}
 		return exp;
 	}
 
 	/*
-	 * parses expressions, starting from the lowest precedence operator AND which is
-	 * left-associative And ::= Eq ('&&' Eq)*
+	 * parses expressions, starting from the lowest precedence operators AND or OR which are
+	 * left-associative Logical ::= Comp (('&&' | '||') Comp)*
 	 */
-	private Exp parseAnd() throws ParserException {
-		var exp = parseEq();
-		while (tokenizer.tokenType() == AND) {
+	private Exp parseLogical() throws ParserException {
+		var exp = parseComp();
+		var op = tokenizer.tokenType();
+		while (op == AND || op == OR) {
 			nextToken();
-			exp = new And(exp, parseEq());
+			exp = switch (op) {
+			case AND -> new And(exp, parseComp());
+			case OR -> new Or(exp, parseComp());
+			default -> unexpectedTokenError(); // unreachable, kept to make the switch exhaustive
+			};
+			op = tokenizer.tokenType();
 		}
 		return exp;
 	}
 
 	/*
-	 * parses expressions, starting from the lowest precedence operator EQ which is
-	 * left-associative Eq ::= Add ('==' Add)*
+	 * parses expressions, starting from the lowest precedence operators EQ | NEQ | GT | LT | GEQ | LEQ which are
+	 * left-associative Comp ::= Add (('==' | '!=' | '>' | '<' | '<=' | '>=') Add)*
 	 */
-	private Exp parseEq() throws ParserException {
+	private Exp parseComp() throws ParserException {
 		var exp = parseAdd();
-		while (tokenizer.tokenType() == EQ) {
+		var op = tokenizer.tokenType();
+		while (op == EQ || op == NEQ || op == LT || op == GT || op == LEQ || op == GEQ) {
 			nextToken();
-			exp = new Eq(exp, parseAdd());
+			exp = switch (op) {
+			case EQ -> new Eq(exp, parseAdd());
+			case NEQ -> new Neq(exp, parseAdd());
+			case LT -> new Lt(exp, parseAdd());
+			case GT -> new Gt(exp, parseAdd());
+			case LEQ -> new Leq(exp, parseAdd());
+			case GEQ -> new Geq(exp, parseAdd());
+			default -> unexpectedTokenError(); // unreachable, kept to make the switch exhaustive
+			};
+			op = tokenizer.tokenType();
 		}
 		return exp;
 	}
@@ -243,27 +258,21 @@ public class MyLangParser implements Parser {
 	}
 
 	/*
-	 * parses expressions, starting from the lowest precedence operator TIMES which
-	 * is left-associative Mul::= Div ('*' Div)*
+	 * parses expressions, starting from the lowest precedence operators TIMES or DIVISON which
+	 * are left-associative Mul::= Unary (('*' | '/') Unary)*
 	 */
 	private Exp parseMul() throws ParserException {
-		var exp = parseDiv();
-		while (tokenizer.tokenType() == TIMES) {
-			nextToken();
-			exp = new Mul(exp, parseDiv());
-		}
-		return exp;
-	}
-
-	/*
-	 * parses expressions, starting from the lowest precedence operator DIV which
-	 * is left-associative Div::= Unary ('/' Unary)*
-	 */
-	private Exp parseDiv() throws ParserException{
 		var exp = parseUnary();
-		while(tokenizer.tokenType() == DIVIDED){
+		TokenType op = tokenizer.tokenType();
+		while (op == TIMES || op == DIVIDED) {
 			nextToken();
-			exp = new Div(exp, parseUnary());
+			if(op == TIMES){ 
+				exp = new Mul(exp, parseUnary());
+			}
+			else{
+				exp = new Div(exp, parseUnary());
+			}
+			op = tokenizer.tokenType();
 		}
 		return exp;
 	}

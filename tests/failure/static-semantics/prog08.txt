@@ -1,0 +1,2 @@
+print "a"<"b" // Static error: Found STRING, expected INT
+// the ordering operators are defined on integers only

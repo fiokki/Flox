@@ -1,0 +1,2 @@
+print 1==true // Static error: Found BOOL, expected INT
+// with -ntc this prints false, since values of different types are never equal

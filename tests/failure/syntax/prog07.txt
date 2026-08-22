@@ -1,0 +1,2 @@
+print 1=<2 // Syntax error: on line 1: Expecting EOF, found ASSIGN('=')
+// '=<' is not an operator: the tokenizer recognizes '=' followed by '<'

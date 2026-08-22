@@ -147,6 +147,12 @@ public class Typecheck implements Visitor<Type> {
 	}
 
 	@Override
+	public AtomicType visitOr(Exp left, Exp right) {
+		checkBinOp(left, right, BOOL);
+		return BOOL;
+	}
+
+	@Override
 	public AtomicType visitBoolLiteral(boolean value) {
 		return BOOL;
 	}
@@ -156,9 +162,44 @@ public class Typecheck implements Visitor<Type> {
 		return STRING;
 	}
 
+	/*
+	 * '==' and '!=' accept operands of any type, provided that the two operands have
+	 * the same type; the other comparison operators are restricted to INT operands
+	 */
+
 	@Override
 	public AtomicType visitEq(Exp left, Exp right) {
 		left.accept(this).checkEqual(right.accept(this));
+		return BOOL;
+	}
+
+	@Override
+	public AtomicType visitNeq(Exp left, Exp right) {
+		left.accept(this).checkEqual(right.accept(this));
+		return BOOL;
+	}
+
+	@Override
+	public AtomicType visitLt(Exp left, Exp right) {
+		checkBinOp(left, right, INT);
+		return BOOL;
+	}
+
+	@Override
+	public AtomicType visitGt(Exp left, Exp right) {
+		checkBinOp(left, right, INT);
+		return BOOL;
+	}
+
+	@Override
+	public AtomicType visitLeq(Exp left, Exp right) {
+		checkBinOp(left, right, INT);
+		return BOOL;
+	}
+
+	@Override
+	public AtomicType visitGeq(Exp left, Exp right) {
+		checkBinOp(left, right, INT);
 		return BOOL;
 	}
 
